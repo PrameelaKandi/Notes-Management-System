@@ -1,0 +1,34 @@
+{% extends 'dashboard.html' %}
+    {% block title %}<title>View Note</title>{% endblock %}
+    {% block addcss %}<link rel="stylesheet" href="{{url_for('static',filename='addnotes.css')}}"/>{% endblock %}
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <center style="color: blue;">{{ message }}</center>
+    {% endfor %}   
+  {% endif %}
+{% endwith %}
+
+
+{% block content %}
+    <div class="container">
+
+        <h2>📝 View Note</h2>
+
+
+            <p style="color: black;">{{notes_data[4]}}</p>
+            <label>Note Title</label>
+            <input type="text" name="title" value="{{notes_data[1]}}" readonly>
+
+            <label>Note Description</label>
+            <textarea name="description">{{notes_data[2]}}</textarea>
+
+          
+      
+
+        <a href="/dashboard" class="back">Back to Dashboard</a>
+
+    </div>
+
+{% endblock %}

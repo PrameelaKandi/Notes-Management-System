@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteNest | Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f6f7fc;color:#252747}
+.navbar{height:72px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 5%;box-shadow:0 3px 15px #2221;position:sticky;top:0;z-index:2}
+.brand{font-size:25px;font-weight:bold;color:#6256d9}
+.nav-right{display:flex;align-items:center;gap:15px}
+.nav-right span{font-size:14px;color:#555}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;font-weight:bold}
+.logout{background:#fff0f0;color:#d33}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 72px)}
+.sidebar{background:white;padding:25px 15px;border-right:1px solid #eee}
+.side-title{font-size:12px;color:#999;margin:10px 12px 15px;text-transform:uppercase;letter-spacing:1px}
+.menu{width:100%;text-align:left;background:transparent;padding:14px 12px;color:#666;margin-bottom:7px;font-size:15px}
+.menu.active,.menu:hover{background:#efedff;color:#6256d9}
+.main{padding:30px;min-width:0}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+h1{margin:0 0 8px;font-size:28px}
+.muted{color:#85859a;font-size:14px}
+.primary{background:#6256d9;color:white}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:25px 0}
+.stat{background:white;padding:22px;border-radius:15px;box-shadow:0 4px 16px #25274708}
+.stat small{color:#888}.stat h2{font-size:28px;margin:12px 0 0;color:#6256d9}
+.panel{background:white;padding:24px;border-radius:16px;margin-bottom:22px;box-shadow:0 4px 16px #25274708}
+.panel h2{font-size:20px;margin:0 0 20px}
+.search-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+input,textarea,select{font:inherit;padding:12px;border:1px solid #dedee8;border-radius:9px;width:100%;outline:none;background:white}
+input:focus,textarea:focus,select:focus{border-color:#6256d9}
+.search-row input{flex:1;min-width:180px}
+.search-row select{width:auto;min-width:140px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
+.field.full{grid-column:1/-1}
+textarea{resize:vertical;min-height:110px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.secondary{background:#efedff;color:#6256d9}
+.notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.note{border:1px solid #eee;border-radius:13px;padding:18px;min-width:0}
+.note h3{margin:0 0 12px;overflow-wrap:anywhere}
+.note p{font-size:14px;line-height:1.6;color:#777;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-meta{font-size:12px;color:#999;margin-top:14px}
+.note-actions{display:flex;gap:8px;margin-top:15px}
+.note-actions button{font-size:12px;padding:9px}
+.edit{background:#efedff;color:#6256d9}
+.delete{background:#fff0f0;color:#d33}
+.empty{text-align:center;color:#888;padding:35px;grid-column:1/-1}
+.file-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #eee;padding:14px 0;overflow-wrap:anywhere}
+.file-item:last-child{border-bottom:0}
+.file-item small{display:block;color:#999;margin-top:5px}
+.file-item button{background:#fff0f0;color:#d33}
+.hidden{display:none!important}
+.message{margin:12px 0;color:#6256d9;font-size:14px}
+@media(max-width:950px){.notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{display:flex;gap:5px;padding:10px;overflow-x:auto;border-right:0}
+ .side-title{display:none}.menu{white-space:nowrap;width:auto;margin:0;padding:12px}
+ .main{padding:18px}.stats{grid-template-columns:1fr}
+ .notes-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}.navbar{padding:0 16px}.nav-right span{display:none}
+ .panel{padding:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand">✦ NoteNest</div>
+  <div class="nav-right">
+    <span id="userGreeting">Welcome!</span>
+    <button class="logout" id="logoutBtn">Logout ↗</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-title">Workspace</div>
+    <button class="menu active" data-page="dashboard">⌂ Dashboard</button>
+    <button class="menu" data-page="add">＋ Add Notes</button>
+    <button class="menu" data-page="notes">▤ View Notes</button>
+    <button class="menu" data-page="files">▧ My Files</button>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section id="dashboardPage">
+      <div class="welcome">
+        <div>
+          <h1 id="welcomeTitle">My Workspace</h1>
+          <p class="muted">Keep your ideas organized in one place.</p>
+        </div>
+        <button class="primary" onclick="showPage('add')">＋ Create Note</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Total Notes</small><h2 id="totalNotes">0</h2></div>
+        <div class="stat"><small>Categories</small><h2 id="totalCategories">0</h2></div>
+        <div class="stat"><small>Uploaded Files</small><h2 id="totalFiles">0</h2></div>
+      </div>
+
+      <div class="panel">
+        <h2>Recent Notes</h2>
+        <div id="recentNotes" class="notes-grid"></div>
+      </div>
+    </section>
+
+    <!-- ADD / EDIT NOTE -->
+    <section id="addPage" class="hidden">
+      <div class="panel">
+        <h2 id="formTitle">Create a New Note</h2>
+        <form id="noteForm">
+          <input type="hidden" id="noteId">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="noteTitle">Note Title</label>
+              <input id="noteTitle" required maxlength="100" placeholder="Enter note title">
+            </div>
+            <div class="field">
+              <label for="noteCategory">Category</label>
+              <select id="noteCategory">
+                <option>General</option>
+                <option>Study</option>
+                <option>Work</option>
+                <option>Personal</option>
+                <option>Ideas</option>
+                <option>Projects</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="noteDate">Date</label>
+              <input id="noteDate" type="date" required>
+            </div>
+            <div class="field full">
+              <label for="noteContent">Note Content</label>
+              <textarea id="noteContent" required placeholder="Write your notes here..."></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit" id="saveNoteBtn">Save Note</button>
+            <button class="secondary" type="button" onclick="resetNoteForm()">Clear</button>
+          </div>
+          <p id="noteMessage" class="message"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW NOTES -->
+    <section id="notesPage" class="hidden">
+      <div class="panel">
+        <h2>All Notes</h2>
+        <div class="search-row">
+          <input id="searchNotes" placeholder="🔎 Search notes by title or content...">
+          <select id="filterCategory">
+            <option value="All">All Categories</option>
+            <option>General</option><option>Study</option><option>Work</option>
+            <option>Personal</option><option>Ideas</option><option>Projects</option>
+          </select>
+        </div>
+        <div id="allNotes" class="notes-grid"></div>
+      </div>
+    </section>
+
+    <!-- FILES -->
+    <section id="filesPage" class="hidden">
+      <div class="panel">
+        <h2>My Files</h2>
+        <p class="muted">Choose files to keep their names in your personal list.</p>
+        <form id="fileForm">
+          <div class="field">
+            <label for="fileInput">Select Files</label>
+            <input id="fileInput" type="file" multiple>
+          </div>
+          <div class="actions"><button class="primary" type="submit">＋ Add to File List</button></div>
+          <p id="fileMessage" class="message"></p>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Saved File List</h2>
+        <div id="fileList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Require login
+const currentEmail=localStorage.getItem("notenest_logged_in");
+const users=JSON.parse(localStorage.getItem("notenest_users")||"[]");
+const currentUser=users.find(u=>u.email===currentEmail);
+if(!currentUser){window.location.href="login.html";}
+
+const safeEmail=currentEmail||"guest";
+document.getElementById("userGreeting").textContent="Hi, "+(currentUser?.username||"User");
+document.getElementById("welcomeTitle").textContent="Welcome, "+(currentUser?.username||"User")+"!";
+
+function storageKey(type){return "notenest_"+type+"_"+safeEmail;}
+function getData(type){return JSON.parse(localStorage.getItem(storageKey(type))||"[]");}
+function saveData(type,data){localStorage.setItem(storageKey(type),JSON.stringify(data));}
+
+function showPage(page){
+ ["dashboard","add","notes","files"].forEach(p=>{
+  document.getElementById(p+"Page").classList.toggle("hidden",p!==page);
+ });
+ document.querySelectorAll(".menu").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="add"&&!document.getElementById("noteId").value){
+  document.getElementById("noteDate").value=new Date().toISOString().slice(0,10);
+ }
+ renderAll();
+}
+document.querySelectorAll(".menu").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+document.getElementById("noteForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const notes=getData("notes");
+ const id=document.getElementById("noteId").value;
+ const note={
+  id:id||String(Date.now()),
+  title:document.getElementById("noteTitle").value.trim(),
+  category:document.getElementById("noteCategory").value,
+  date:document.getElementById("noteDate").value,
+  content:document.getElementById("noteContent").value.trim(),
+  updated:new Date().toLocaleString()
+ };
+ if(!note.title||!note.content)return;
+ if(id){
+  const index=notes.findIndex(n=>n.id===id);
+  if(index!==-1)notes[index]={...notes[index],...note};
+ }else{notes.unshift(note);}
+ saveData("notes",notes);
+ resetNoteForm();
+ document.getElementById("noteMessage").textContent="Note saved successfully!";
+ renderAll();
+});
+
+function resetNoteForm(){
+ document.getElementById("noteForm").reset();
+ document.getElementById("noteId").value="";
+ document.getElementById("noteDate").value=new Date().toISOString().slice(0,10);
+ document.getElementById("formTitle").textContent="Create a New Note";
+ document.getElementById("saveNoteBtn").textContent="Save Note";
+}
+
+function editNote(id){
+ const n=getData("notes").find(n=>n.id===id);
+ if(!n)return;
+ document.getElementById("noteId").value=n.id;
+ document.getElementById("noteTitle").value=n.title;
+ document.getElementById("noteCategory").value=n.category;
+ document.getElementById("noteDate").value=n.date;
+ document.getElementById("noteContent").value=n.content;
+ document.getElementById("formTitle").textContent="Edit Note";
+ document.getElementById("saveNoteBtn").textContent="Update Note";
+ document.getElementById("noteMessage").textContent="";
+ showPage("add");
+}
+
+function deleteNote(id){
+ if(!confirm("Are you sure you want to delete this note?"))return;
+ saveData("notes",getData("notes").filter(n=>n.id!==id));
+ renderAll();
+}
+
+function noteCard(n){
+ return `<article class="note">
+ <h3>${escapeHTML(n.title)}</h3>
+ <span class="muted">${escapeHTML(n.category)}</span>
+ <p>${escapeHTML(n.content)}</p>
+ <div class="note-meta">${escapeHTML(n.date||"No date")}</div>
+ <div class="note-actions">
+ <button class="edit" onclick="editNote('${n.id}')">Edit</button>
+ <button class="delete" onclick="deleteNote('${n.id}')">Delete</button>
+ </div></article>`;
+}
+
+function renderNotes(){
+ const notes=getData("notes");
+ const search=(document.getElementById("searchNotes").value||"").toLowerCase();
+ const category=document.getElementById("filterCategory").value;
+ const filtered=notes.filter(n=>
+  (n.title+" "+n.content).toLowerCase().includes(search)&&
+  (category==="All"||n.category===category)
+ );
+ document.getElementById("allNotes").innerHTML=filtered.length?
+  filtered.map(noteCard).join(""):'<div class="empty">No notes found. Create your first note!</div>';
+ const recent=notes.slice(0,3);
+ document.getElementById("recentNotes").innerHTML=recent.length?
+  recent.map(noteCard).join(""):'<div class="empty">No notes yet. Click Create Note to get started.</div>';
+ document.getElementById("totalNotes").textContent=notes.length;
+ document.getElementById("totalCategories").textContent=new Set(notes.map(n=>n.category)).size;
+}
+
+document.getElementById("searchNotes").addEventListener("input",renderNotes);
+document.getElementById("filterCategory").addEventListener("change",renderNotes);
+
+// File list stores file metadata in this browser, not the actual file contents.
+document.getElementById("fileForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const selected=Array.from(document.getElementById("fileInput").files);
+ if(!selected.length){
+  document.getElementById("fileMessage").textContent="Please select at least one file.";
+  return;
+ }
+ const files=getData("files");
+ selected.forEach(f=>files.unshift({
+  id:String(Date.now())+Math.random().toString(16).slice(2),
+  name:f.name,
+  size:f.size,
+  type:f.type||"File",
+  date:new Date().toLocaleDateString()
+ }));
+ saveData("files",files);
+ document.getElementById("fileInput").value="";
+ document.getElementById("fileMessage").textContent="File names added to your list.";
+ renderAll();
+});
+
+function formatSize(bytes){
+ if(bytes<1024)return bytes+" B";
+ if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+ return (bytes/(1024*1024)).toFixed(1)+" MB";
+}
+function deleteFile(id){
+ if(!confirm("Remove this file from the list?"))return;
+ saveData("files",getData("files").filter(f=>f.id!==id));
+ renderAll();
+}
+function renderFiles(){
+ const files=getData("files");
+ document.getElementById("totalFiles").textContent=files.length;
+ document.getElementById("fileList").innerHTML=files.length?files.map(f=>`
+ <div class="file-item">
+ <div>📄 <strong>${escapeHTML(f.name)}</strong>
+ <small>${escapeHTML(formatSize(f.size))} · ${escapeHTML(f.date)}</small></div>
+ <button onclick="deleteFile('${f.id}')">Remove</button>
+ </div>`).join(""):'<div class="empty">No files added yet.</div>';
+}
+function renderAll(){renderNotes();renderFiles();}
+
+document.getElementById("logoutBtn").addEventListener("click",function(){
+ localStorage.removeItem("notenest_logged_in");
+ window.location.href="login.html";
+});
+
+renderAll();
+</script>
+</body>
+</html>

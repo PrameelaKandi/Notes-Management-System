@@ -1,0 +1,51 @@
+{% extends 'dashboard.html' %}  
+    {% block title %}<title>View All Files</title>{% endblock %}
+    {% block addcss %}<link rel="stylesheet" href="{{ url_for('static', filename='addnotes.css') }}"/>{% endblock %}
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <center style="color: blue;">{{ message }}</center>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+{% block content %}
+    <div class="container">
+
+        <h2>📒 All Files</h2>
+
+        <table border="1" width="100%" cellpadding="10">
+            <thead>
+                <tr>
+                    <th style="color: black;">File ID</th>
+                    <th style="color: black;">Filename</th>
+                    <th style="color: black;">Created</th>
+                     <th style="color: black;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for i in files_data %}
+                <tr>
+                    <td style="color: black;">{{ i[0] }}</td>
+                    <td style="color: black;">{{ i[1] }}</td>
+                    <td style="color: black;">{{ i[4] }}</td>
+                    <td style="color: black;"><a href="{{url_for('viewfile', fid=i[0])}}">View</a></td>
+                    <td style="color: black;"><a href="{{url_for('downloadfile',fid=i[0])}}">Download</a></td>
+                     <td style="color: black;"><a href="{{url_for('deletefiles', fid=i[0])}}">Delete</a></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No files available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+
+        <a href="/dashboard" class="back">Back to Dashboard</a>
+
+    </div>
+
+{% endblock %}

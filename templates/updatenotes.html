@@ -1,0 +1,38 @@
+{% extends 'dashboard.html' %}
+    {% block title %}<title>Update New Note</title>{% endblock %}
+    {% block addcss %}<link rel="stylesheet" href="{{url_for('static',filename='addnotes.css')}}"/>{% endblock %}
+
+
+
+
+{% block content %}
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <center style="color: blue;">{{ message }}</center>
+    {% endfor %}   
+  {% endif %}
+{% endwith %}
+        <h2>📝Update New Note</h2>
+        {% if notes_data %}
+        <form  method="post">
+
+            <label>Note Title</label>
+            <input type="text" name="title"
+                   value="{{notes_data[1]}}">
+
+            <label>Note Description</label>
+            <textarea name="description">{{notes_data[2]}}</textarea>
+
+            <button type="submit">Save Note</button>
+
+        </form>
+        {% else %}
+        <p>Notes details not available</p>
+        {% endif %}
+        <a href="/dashboard" class="back">Back to Dashboard</a>
+
+    </div>
+
+{% endblock %}

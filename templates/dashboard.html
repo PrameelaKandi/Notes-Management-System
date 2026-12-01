@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% block title %}<title>NoteSpace | Dashboard</title>{% endblock %}
+    <link rel="stylesheet" href="/static/dashboard.css">
+    {% block addcss %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar">
+
+        <!-- Left section -->
+        <div class="nav-left">
+
+            <a href="/dashboard" class="brand">
+                <div class="logo">N<span>M</span></div>
+                <span>NoteSpace</span>
+            </a>
+
+            <!-- Notes Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">
+                    📝 Notes <span>⌄</span>
+                </button>
+
+                <div class="dropdown-menu">
+                    <a href="{{url_for('addnotes')}}">✏️ Add Notes</a>
+                    <a href="{{ url_for('view_notes') }}">📋 View All Notes</a>
+                    <a href="{{ url_for('getexcel') }}">📊 Excel Data</a>
+                </div>
+            </div>
+
+            <!-- Files Dropdown -->
+            <div class="dropdown">
+                <button class="dropbtn">
+                    📁 Files <span>⌄</span>
+                </button>
+
+                <div class="dropdown-menu">
+                    <a href="/files/upload">📤 Upload Files</a>
+                    <a href="/files">📂 View All Files</a>
+                </div>
+            </div>
+
+        </div>
+        {{session.get('user')}}
+        <!-- Right section -->
+        <div class="nav-right">
+
+            <!-- Search -->
+            <form action="/search" method="POST" class="search-box">
+                <span>⌕</span>
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Search notes, files..."
+                >
+                <button type="submit">Search</button>
+            </form>
+
+            <!-- Profile Dropdown -->
+            <div class="dropdown profile-dropdown">
+
+                <button class="profile-btn">
+                    <div class="avatar"></div>
+                    <span>Profile</span>
+                    <span>⌄</span>
+                </button>
+
+                <div class="dropdown-menu profile-menu">
+                    <a href="/profile">👤 My Profile</a>
+                    <a href="/settings">⚙️ Settings</a>
+                </div>
+
+            </div>
+
+            <!-- Logout -->
+            <form action="/logout" method="POST">
+                <button type="submit" class="logout-btn">
+                    Logout ↗
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+    {% block content %}
+    <main class="dashboard-content">
+        <p class="welcome-label">YOUR PERSONAL WORKSPACE</p>
+
+        <h1>Welcome to <span>NoteSpace!</span></h1>
+
+        <p>
+            Manage your notes, upload files and organize
+            everything in one place.
+        </p>
+
+        <div class="dashboard-cards">
+
+            <div class="card">
+                <div class="card-icon">📝</div>
+                <h3>My Notes</h3>
+                <p>Create and manage your personal notes.</p>
+                <a href="/notes">View All Notes →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📁</div>
+                <h3>My Files</h3>
+                <p>Upload and organize your important files.</p>
+                <a href="/files">View Files →</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">✍️</div>
+                <h3>Create Note</h3>
+                <p>Quickly write down your new ideas.</p>
+                <a href="/notes/add">Add Note →</a>
+            </div>
+
+        </div>
+    </main>
+    {% endblock %}
+
+</body>
+</html>
+
+
+

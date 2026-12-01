@@ -1,0 +1,54 @@
+{% extends 'dashboard.html' %}  
+    {% block title %}<title>Search Result</title>{% endblock %}
+    {% block addcss %}<link rel="stylesheet" href="{{ url_for('static', filename='addnotes.css') }}"/>{% endblock %}
+
+   {% block content %}
+    <div class="container">
+         {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <center style="color: blue;">{{ message }}</center>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+        <h2>📒 Search data</h2>
+        {% if search_result %}
+        <table border="1" width="100%" cellpadding="10">
+            <thead>
+                <tr>
+                    <th style="color: black;">Notes ID</th>
+                    <th style="color: black;">Title</th>
+                    <th style="color: black;">Created</th>
+                    <th style="color: black;">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for note in search_result %}
+                <tr>
+                    <td style="color: black;">{{ note[0] }}</td>
+                    <td style="color: black;">{{ note[1] }}</td>
+                    <td style="color: black;">{{ note[4] }}</td>
+                    <td style="color: black;"><a href="{{url_for('viewnotes',nid=note[0])}}">View</a></td>
+                    <td style="color: black;"><a href="{{url_for('updatenotes',nid=note[0])}}">Update</a></td>
+                    <td style="color: black;"><a href="{{url_for('deletenotes',nid=note[0])}}">Delete</a></td>
+                </tr>
+                
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+              
+                    <p colspan="3" style="color: blue;">No notes found</p>
+                
+        {% endif %}
+
+        <br>
+
+        <a href="/dashboard" class="back">Back to Dashboard</a>
+
+    </div>
+
+{% endblock %}
