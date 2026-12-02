@@ -32,12 +32,21 @@ if db_host != "localhost":
         "ssl_verify_identity": True
     })
 
-mydb = mysql.connector.connect(**db_config)
-app=Flask(__name__)
+app = Flask(__name__)
+
+app.config["SESSION_TYPE"] = "filesystem"
+
+app.config["SESSION_FILE_DIR"] = (
+    "/tmp/flask_session" if os.getenv("VERCEL") else "flask_session"
+)
+
+app.config["SESSION_PERMANENT"] = False
+
+Session(app)
 excel.init_excel(app) #initialization of excel module
 app.config['SESSION_TYPE']='filesystem' #configuration to store session data in filesystem
 app.secret_key='code@345'
-Session(app) #integration of session
+ #integration of session
 @app.route('/',methods=['GET'])
 def home():
     return render_template('welcome.html')
