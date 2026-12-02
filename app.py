@@ -8,8 +8,31 @@ import mysql.connector #mysql connector module for mysql integration
 from mysql.connector import (connection)
 from io import BytesIO
 import re
+import os
+import mysql.connector
 import flask_excel as excel
-mydb=connection.MySQLConnection(user='root',host='localhost',password='admin@123',db='snmp037')
+db_host = os.getenv("DB_HOST", "localhost")
+
+db_port = int(
+    os.getenv("DB_PORT", "4000" if db_host != "localhost" else "3306")
+)
+
+db_config = {
+    "host": db_host,
+    "port": db_port,
+    "user": os.getenv("DB_USER", "root"),
+    "password": os.getenv("DB_PASSWORD", ""),
+    "database": "snmp037"
+}
+
+if db_host != "localhost":
+    db_config.update({
+        "ssl_ca": os.path.join(os.path.dirname(__file__), "ca.pem"),
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True
+    })
+
+mydb = mysql.connector.connect(**db_config)
 app=Flask(__name__)
 excel.init_excel(app) #initialization of excel module
 app.config['SESSION_TYPE']='filesystem' #configuration to store session data in filesystem
